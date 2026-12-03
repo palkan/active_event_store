@@ -42,6 +42,7 @@ describe "async #subscribe" do
 
   it "calls subscriber when performed", active_job: :perform do
     ActiveEventStore.subscribe(callable, to: event_class)
+    event.metadata[:valid_at] = Time.utc(2026, 4, 1)
 
     ActiveRecord::Base.transaction do
       ActiveEventStore.publish(event)
@@ -51,6 +52,7 @@ describe "async #subscribe" do
     expect(callable.events.last.message_id).to eq event.message_id
     expect(callable.events.last.user).to be_nil
     expect(callable.events.last.user_id).to eq 0
+    expect(callable.events.last.metadata[:valid_at]).to eq Time.utc(2026, 4, 1)
   end
 
   it "raises error when used with block" do
