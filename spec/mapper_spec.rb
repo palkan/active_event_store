@@ -5,7 +5,8 @@ require "rails_helper"
 describe ActiveEventStore::Mapper do
   let(:event_class) { ActiveEventStore::TestEvent }
 
-  let(:event) { event_class.new(user_id: 1, action_type: "test", metadata: {timestamp: 321}) }
+  let(:metadata) { {timestamp: Time.utc(2026, 4, 2), valid_at: Time.utc(2026, 4, 1), request_id: "req-1"} }
+  let(:event) { event_class.new(user_id: 1, action_type: "test", metadata: metadata) }
   let(:mapping) { ActiveEventStore::Mapping.new }
 
   subject { described_class.new(mapping: mapping) }
@@ -16,7 +17,10 @@ describe ActiveEventStore::Mapper do
 
       expect(record.event_type).to eq "test_event"
       expect(record.data).to eq({user_id: 1, action_type: "test"})
-      expect(record.metadata).to eq({timestamp: 321})
+      expect(record.metadata).to eq({request_id: "req-1"})
+      expect(record.timestamp).to eq metadata[:timestamp]
+      expect(record.valid_at).to eq metadata[:valid_at]
+      expect(event.metadata.to_h).to eq metadata
       expect(record.event_id).to eq event.message_id
     end
 
@@ -35,6 +39,7 @@ describe ActiveEventStore::Mapper do
       new_event = subject.record_to_event(record)
 
       expect(new_event).to eq event
+      expect(new_event.metadata.to_h).to eq metadata
     end
 
     it "raises error if unknown event type" do
