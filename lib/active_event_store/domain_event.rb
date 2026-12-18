@@ -14,8 +14,8 @@ module ActiveEventStore
       mapping.register(event.event_type, event.class.name) unless mapping.exist?(event.event_type)
 
       metadata = event.metadata.dup.to_h
-      timestamp = metadata[:timestamp]
-      valid_at = metadata[:valid_at]
+      timestamp = metadata.delete(:timestamp)
+      valid_at = metadata.delete(:valid_at)
       RubyEventStore::Record.new(
         event_id: event.event_id,
         metadata: metadata,
