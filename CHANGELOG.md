@@ -2,6 +2,8 @@
 
 ## master
 
+- Fix storing timestamps twice.
+
 ## 1.4.0 (2026-07-17)
 
 - Support `wait:` / `wait_until:` on asynchronous `subscribe`, scheduling the subscriber job to run after a delay. ([@rickychilcott][])
