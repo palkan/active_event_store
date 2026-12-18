@@ -1,5 +1,5 @@
-require:
-  - standard/cop/block_single_line_braces
+plugins:
+  - standard-custom
 
 inherit_gem:
   standard: config/base.yml
